@@ -1,8 +1,15 @@
-# Touchscreen (FocalTech FT8057M, input "fts_ts") lives in vendor_dlkm, which recovery never loads.
-# Ship the 3 modules in the recovery ramdisk and insmod them before TWRP starts (TWRP opens input devices only at startup).
+# Touchscreen (FocalTech FT8057M & FT8057P, input "fts_ts") lives in vendor_dlkm, which recovery never loads.
+# Ship the modules in the recovery ramdisk and insmod them before TWRP starts (TWRP opens input devices only at startup).
 on early-fs
     insmod /lib/modules/xiaomi_touch.ko
     insmod /lib/modules/lct_tp.ko
     insmod /lib/modules/ft8057m_spi.ko
+    insmod /lib/modules/ft8057p_spi.ko
     # vibrator (creates /sys/class/leds/vibrator); stock loads it in vendor_boot first stage but modules.load.recovery omits it
     insmod /lib/modules/regulator-vibrator.ko
+    # torch: the ocp8132 driver is inside flashlight.ko (mtk_bp_thl is its only dependency not already loaded)
+    insmod /lib/modules/mtk_bp_thl.ko
+    insmod /lib/modules/flashlight.ko
+    # OrangeFox wants a LED-class style dir. Without max_brightness it writes 1, a steady torch (17+ only bursts).
+    mkdir /dev/torch 0755 root root
+    symlink /sys/devices/platform/flashlights_ocp8132/torch_brightness /dev/torch/brightness
