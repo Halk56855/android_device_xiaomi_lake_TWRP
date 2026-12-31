@@ -45,3 +45,7 @@ PRODUCT_SOONG_NAMESPACES += $(LOCAL_PATH)
 VENDOR_RAMDISK_PREBUILT := $(LOCAL_PATH)/prebuilt/vendor_ramdisk
 PRODUCT_COPY_FILES += $(foreach f,$(wildcard $(VENDOR_RAMDISK_PREBUILT)/lib/modules/*),$(f):$(TARGET_COPY_OUT_VENDOR_RAMDISK)/lib/modules/$(notdir $(f)))
 PRODUCT_COPY_FILES += $(VENDOR_RAMDISK_PREBUILT)/first_stage_ramdisk/fstab.mt6768:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.mt6768
+
+# Recovery touch / vibrator / torch modules (ensures insmod in init.recovery.touch.rc finds them)
+RECOVERY_TOUCH_MODULES := $(LOCAL_PATH)/recovery/root/lib/modules
+PRODUCT_COPY_FILES += $(foreach f,$(wildcard $(RECOVERY_TOUCH_MODULES)/*.ko),$(f):recovery/root/lib/modules/$(notdir $(f)))
